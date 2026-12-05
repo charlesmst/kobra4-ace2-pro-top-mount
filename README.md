@@ -34,7 +34,6 @@ It is a remix of [“Kobra 3 ACE PRO - Top Mount” by Chad_Taylor](https://www.
 | [`assembly/`](assembly) | The whole mount on a stand-in printer, as 3MF and GLB |
 | [`images/`](images) | Renders used in this README |
 | [`scripts/`](scripts) | The Python that generates everything above |
-| [`superseded/`](superseded) | Earlier attempts, kept for reference |
 
 ## What to print
 
@@ -54,9 +53,6 @@ The single parts are also in [`stl/`](stl):
 - `k4_top_mount_shelf_{front,back}_{left,right}.stl`
 - `k4_top_mount_leg_{upper,lower}_{left,right}.stl`
 - `k4_top_mount_coupler_x2.stl`, which you print twice
-
-[`k4_top_mount_lower_legs_plate.3mf`](plates/k4_top_mount_lower_legs_plate.3mf) holds just the two
-lower leg pieces and two couplers, in case you need to reprint them.
 
 ## Assembly
 
@@ -90,7 +86,7 @@ The model is fully parametric. These are the main numbers, measured on a real Ko
 | Top beam, front to back | 57 mm | `scripts/make_cap_seat.py` |
 | End cap, front to back / side to side | 58 / 41–43.5 mm | `scripts/make_cap_seat.py` |
 | Recess in the cap's front | 23 mm wide, from 6 mm below the top | `scripts/make_cap_seat.py` |
-| ACE 2 Pro body | 368 × 291.5 × 236.5 mm | `scripts/make_riser.py` |
+| ACE 2 Pro body | 368 × 291.5 × 236.5 mm | `scripts/common.py` |
 
 If your table-to-cap height is a little more than 464 mm, glue the leg joint with a gap
 of a few millimetres. If it's very different, change `CAP_TOP_Z` and regenerate.
@@ -112,18 +108,7 @@ Each script writes into the matching folder at the top of the repository.
 The render scripts use Arial from `C:\Windows\Fonts`. On other systems, point `font()`
 at another TrueType font.
 
-The other scripts:
-
-- `make_joint_test.py` prints a small dovetail, socket and coupler test.
-- `make_leg_spacer.py` makes a 15 mm spacer that lengthens a leg at the joint, for
-  testing heights.
-- `make_riser.py` holds shared helpers (output folders, 3MF/GLB writers, renderer). It
-  also holds the first, superseded riser design, and run on its own it writes that
-  design into `superseded/`.
-
-[`superseded/`](superseded) keeps earlier attempts for reference: a saddle over the beam,
-wedges, fit-test gauges, a foot spacer and the first riser. They are not needed to build
-the mount, and their scripts expect to sit in `scripts/`.
+`common.py` holds the shared helpers: output folders, 3MF/GLB writers and the renderer.
 
 ## License
 

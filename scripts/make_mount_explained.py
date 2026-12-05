@@ -8,7 +8,7 @@ import textwrap
 
 import make_top_mount as tm
 import make_cap_seat as cs
-import make_riser as mr
+import common as cm
 
 import numpy as np
 import trimesh
@@ -16,10 +16,10 @@ from PIL import Image, ImageDraw, ImageFont
 from shapely.affinity import translate
 from shapely.geometry import box
 
-from make_riser import block, to_trimesh
+from common import block, to_trimesh
 
 
-OUTPUT = mr.output("k4_how_it_mounts.png")
+OUTPUT = cm.output("k4_how_it_mounts.png")
 PANEL = (800, 700)
 HEADER = 96
 
@@ -61,7 +61,7 @@ def project(point, scale, center, elevation, azimuth):
 def panel(step, title, caption, parts, view, labels=()):
     canvas = Image.new("RGB", (PANEL[0], PANEL[1] + HEADER), "white")
     scale, center, elevation, azimuth = view
-    canvas.paste(mr.zbuffer_render(parts, PANEL, scale, center, elevation, azimuth), (0, HEADER))
+    canvas.paste(cm.zbuffer_render(parts, PANEL, scale, center, elevation, azimuth), (0, HEADER))
     draw = ImageDraw.Draw(canvas)
     draw.ellipse([16, 14, 60, 58], fill=(40, 90, 170))
     draw.text((38, 36), str(step), font=font(26, True), fill="white", anchor="mm")

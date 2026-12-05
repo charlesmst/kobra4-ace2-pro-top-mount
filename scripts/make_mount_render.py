@@ -7,15 +7,15 @@ import os
 
 import make_top_mount as tm
 import make_cap_seat as cs
-import make_riser as mr
+import common as cm
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from make_riser import block, to_trimesh
+from common import block, to_trimesh
 
 
-OUTPUT = mr.output("k4_mounted_preview.png")
+OUTPUT = cm.output("k4_mounted_preview.png")
 PANEL = (820, 860)
 HEADER = 60
 
@@ -44,7 +44,7 @@ def project(point, scale, center, elevation, azimuth):
 def panel(title, parts, view, labels=(), lines=()):
     scale, center, elevation, azimuth = view
     canvas = Image.new("RGB", (PANEL[0], PANEL[1] + HEADER), "white")
-    canvas.paste(mr.zbuffer_render(parts, PANEL, scale, center, elevation, azimuth), (0, HEADER))
+    canvas.paste(cm.zbuffer_render(parts, PANEL, scale, center, elevation, azimuth), (0, HEADER))
     draw = ImageDraw.Draw(canvas)
     draw.text((20, 18), title, font=font(26, True), fill=(30, 30, 30))
     for a, b in lines:

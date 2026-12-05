@@ -32,7 +32,7 @@ Every part prints without supports. Writes the printable STLs, an assembly
 import math
 import os
 
-import make_riser as mr  # also puts the shared .pydeps on the path
+import common as cm
 import make_cap_seat as cs
 
 import manifold3d as m3d
@@ -40,7 +40,7 @@ import numpy as np
 import trimesh
 from shapely.geometry import Polygon, box
 
-from make_riser import block, to_trimesh
+from common import block, to_trimesh
 from make_cap_seat import extrude
 
 
@@ -49,11 +49,10 @@ OUTPUT_3MF = "k4_top_mount_assembly.3mf"
 OUTPUT_GLB = "k4_top_mount_assembly.glb"
 OUTPUT_RENDER = "k4_top_mount_preview.png"
 OUTPUT_LEGS_PLATE = "k4_top_mount_legs_plate.3mf"
-OUTPUT_LOWER_PLATE = "k4_top_mount_lower_legs_plate.3mf"
 
 # Frame: beam centre at y = 0, top of the white end caps at z = 0, +y back.
-ACE_W, ACE_D, ACE_H, ACE_FIT = mr.ACE_W, mr.ACE_D, mr.ACE_H, mr.ACE_FIT
-LEG_RANGE = mr.LEG_RANGE
+ACE_W, ACE_D, ACE_H, ACE_FIT = cm.ACE_W, cm.ACE_D, cm.ACE_H, cm.ACE_FIT
+LEG_RANGE = 12.0  # extra slide in each leg's glued joint
 # Table to the top of the caps. Taped as 461 (465 to the top of a seat, less its
 # roof). The first legs were built for that with their pieces LEG_RANGE apart,
 # and fitted with a 15 mm spacer in the joint instead: the table is
@@ -91,7 +90,7 @@ CABLE_OPENING = CABLE_D - 1.2
 PEG_D, PEG_L, PEG_FIT = 6.0, 5.0, 0.2
 PEG_HOLE_DEPTH = 5.5
 
-PRINT_BED = mr.PRINT_BED
+PRINT_BED = cm.PRINT_BED
 SEG = 40
 
 SHELF_W = ACE_W + 2 * ACE_FIT + 2 * RIM_T
@@ -206,7 +205,7 @@ def leg_window(z0, z1):
     r = LEG_WINDOW_W / 2
     yc = LEG_YC - 4
     slot = box(yc - r, z0 + r, yc + r, z1 - r).buffer(r, quad_segs=8)
-    return mr.yz_extrude(slot, LEG_X0 - 1, LEG_X1 + 1)
+    return cm.yz_extrude(slot, LEG_X0 - 1, LEG_X1 + 1)
 
 
 def cable_groove(z0, z1):
@@ -298,7 +297,7 @@ def main():
     printable = [(name, to_trimesh(p), lambda m: lay_flat(m, False)) for name, p in pieces.items()]
     for side, parts in legs.items():
         for name, solid in parts.items():
-            printable.append((f"{name}_{side}", to_trimesh(solid), lambda m, s=side: mr.print_layout(m, s)))
+            printable.append((f"{name}_{side}", to_trimesh(solid), lambda m, s=side: cm.print_layout(m, s)))
     printable.append(("coupler_x2", to_trimesh(coupler), coupler_layout))
     total = 2 * seat.volume()
     laid_parts = {}
@@ -307,7 +306,7 @@ def main():
         laid = layout(mesh)
         ext = laid.extents
         assert ext[0] <= PRINT_BED - 4 and ext[1] <= PRINT_BED - 4, f"{name} does not fit the bed: {ext}"
-        laid.export(mr.output(OUTPUT_PART.format(part=name)))
+        laid.export(cm.output(OUTPUT_PART.format(part=name)))
         laid_parts[name] = laid
         total += mesh.volume * (2 if name.endswith("_x2") else 1)
         print(f"{name}: {ext[0]:.0f} x {ext[1]:.0f} x {ext[2]:.0f} mm on the bed, {mesh.volume / 1000:.0f} cm3")
@@ -317,10 +316,7 @@ def main():
     orange = (230, 120, 50, 255)
     spots = [("leg_lower_right", 130, 36), ("leg_lower_left", 130, 105), ("leg_upper_right", 130, 164),
              ("leg_upper_left", 130, 213), ("coupler_x2", 75, 247), ("coupler_x2", 170, 247)]
-    mr.write_3mf(mr.output(OUTPUT_LOWER_PLATE),
-                 [(f"{name} {i}", [(name, laid_parts[name], orange)], (x, y, 0.0)) for i, (name, x, y) in
-                  enumerate([("leg_lower_right", 130, 45), ("leg_lower_left", 130, 125), ("coupler_x2", 75, 195), ("coupler_x2", 170, 195)])])
-    mr.write_3mf(mr.output(OUTPUT_LEGS_PLATE),
+    cm.write_3mf(cm.output(OUTPUT_LEGS_PLATE),
                  [(f"{name} {i}", [(name, laid_parts[name], orange)], (x, y, 0.0)) for i, (name, x, y) in enumerate(spots)])
 
     printer = stand_in_printer()
@@ -345,8 +341,8 @@ def main():
     ace = ("ACE 2 Pro stand-in", block(-ACE_W / 2, ACE_W / 2, ACE_Y0, ACE_Y0 + ACE_D, SHELF_TOP, SHELF_TOP + ACE_H), ace_colour)
     whole = [(name, to_trimesh(s), rgba) for name, s, rgba in solids + [ace]]
 
-    mr.write_3mf(mr.output(OUTPUT_3MF), [("Kobra 4 top mount (stand-in printer and ACE)", whole, (0, 0, 0))])
-    mr.write_glb(mr.output(OUTPUT_GLB), whole)
+    cm.write_3mf(cm.output(OUTPUT_3MF), [("Kobra 4 top mount (stand-in printer and ACE)", whole, (0, 0, 0))])
+    cm.write_glb(cm.output(OUTPUT_GLB), whole)
 
     exploded = []
     lift = {"shelf": 80.0, "seat": 25.0, "leg upper": -40.0, "coupler": -90.0, "leg lower": -140.0}
@@ -355,7 +351,7 @@ def main():
             continue
         dz = next((v for k, v in lift.items() if n.startswith(k)), 0.0)
         exploded.append((n, to_trimesh(s.translate([0, 0, dz])), c))
-    mr.write_render(mr.output(OUTPUT_RENDER), [
+    cm.write_render(cm.output(OUTPUT_RENDER), [
         ("On the printer, from the back left (printer base and ACE are stand-ins)", whole, (900, 900), 0.95, (0, 60, -100), 22.0, 135.0),
         ("Shelf on the seats, from the front right", [(n, m, c) for n, m, c in whole if n != "ACE 2 Pro stand-in" and not n.startswith(("leg", "coupler"))],
          (900, 900), 1.6, (0, 90, -20), 40.0, -25.0),

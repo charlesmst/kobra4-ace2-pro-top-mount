@@ -6,7 +6,7 @@ import math
 import os
 import sys
 
-import make_riser as mr
+import common as cm
 
 import trimesh
 from shapely.geometry import Polygon, box
@@ -35,8 +35,8 @@ def turned(mesh, degrees):
 
 
 def main(row):
-    left = trimesh.load(mr.output(f"k4_top_mount_shelf_{row}_left.stl"))
-    right = trimesh.load(mr.output(f"k4_top_mount_shelf_{row}_right.stl"))
+    left = trimesh.load(cm.output(f"k4_top_mount_shelf_{row}_left.stl"))
+    right = trimesh.load(cm.output(f"k4_top_mount_shelf_{row}_right.stl"))
     lo, hi = MARGIN, BED - MARGIN
     usable = box(lo, lo, hi, hi)
     best = None
@@ -57,7 +57,7 @@ def main(row):
     gap, a, b, move_a, move_b = best
     print(f"gap between the parts {gap:.1f} mm; left at {move_a[:2]}, right at {move_b[:2]}")
     colour = (150, 150, 150, 255)
-    mr.write_3mf(mr.output(OUTPUT_3MF.format(row=row)), [(f"shelf {row} left", [(f"shelf {row} left", a, colour)], move_a),
+    cm.write_3mf(cm.output(OUTPUT_3MF.format(row=row)), [(f"shelf {row} left", [(f"shelf {row} left", a, colour)], move_a),
                                                                      (f"shelf {row} right", [(f"shelf {row} right", b, colour)], move_b)])
 
 

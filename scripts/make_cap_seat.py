@@ -24,7 +24,7 @@ render.
 import math
 import os
 
-import make_riser as mr  # also puts the shared .pydeps on the path
+import common as cm
 
 import manifold3d as m3d
 import numpy as np
@@ -33,7 +33,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-from make_riser import block, to_trimesh
+from common import block, to_trimesh
 
 
 OUTPUT_PART = "k4_cap_seat_{side}.stl"
@@ -124,7 +124,7 @@ def make_seat():
     y_wall = -CAP_D / 2 - FIT
     y_tip = -CAP_D / 2 + HOOK_REACH
     tooth = Polygon([(y_wall - 1, z_top), (y_tip, z_top), (y_tip, z_top - HOOK_LEAD), (y_wall, z_low + 0.05), (y_wall - 1, z_low + 0.05)])
-    return seat + mr.yz_extrude(tooth, x0, x1)
+    return seat + cm.yz_extrude(tooth, x0, x1)
 
 
 def stand_in_arch():
@@ -156,7 +156,7 @@ def main():
     for side, mesh in (("right", right), ("left", left)):
         assert mesh.is_watertight, f"{side} seat is not watertight"
         laid = on_bed(mesh)
-        laid.export(mr.output(OUTPUT_PART.format(side=side)))
+        laid.export(cm.output(OUTPUT_PART.format(side=side)))
         print(f"{side}: {laid.extents[0]:.1f} x {laid.extents[1]:.1f} x {laid.extents[2]:.1f} mm, {mesh.volume / 1000:.1f} cm3")
 
     cap, beam, upright = stand_in_arch()
@@ -170,7 +170,7 @@ def main():
         print(f"  rocked {angle:>4} deg: overlap with the cap {(tilted ^ cap).volume():.2f} mm3")
 
     blue = (70, 130, 200, 255)
-    mr.write_3mf(mr.output(OUTPUT_3MF), [
+    cm.write_3mf(cm.output(OUTPUT_3MF), [
         ("cap seat right", [("cap seat right", on_bed(right), blue)], (BED / 2, BED / 2 + 40, 0)),
         ("cap seat left", [("cap seat left", on_bed(left), blue)], (BED / 2, BED / 2 - 40, 0)),
     ])
@@ -181,7 +181,7 @@ def main():
     cut = block(-200, RECESS_X, -100, 100, -300, 100)
     section = [("cap", to_trimesh(cap ^ cut), white), ("seat", to_trimesh(seat ^ cut), blue)]
     lifted = right.copy().apply_translation([0, 0, 45])
-    mr.write_render(mr.output(OUTPUT_RENDER), [
+    cm.write_render(cm.output(OUTPUT_RENDER), [
         ("Seat on the cap, from the front (only the cap outline and beam depth are measured)", arch + [seat_mesh], (760, 640), 4.6, (5, 0, -10), 30.0, -25.0),
         ("Lifted off: the hook on the front wall goes into the recess", arch + [("seat", lifted, blue)], (760, 640), 4.0, (5, 0, 5), 30.0, -25.0),
         ("From below: the pocket and the hook", [("seat", right, blue)], (640, 640), 6.0, (5, 0, 0), -55.0, -25.0),
