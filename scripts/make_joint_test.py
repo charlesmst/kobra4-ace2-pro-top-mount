@@ -14,7 +14,6 @@ from make_riser import block, to_trimesh
 from make_cap_seat import extrude
 
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_3MF = "k4_joint_test_plate.3mf"
 SOCKET_LEN = 20.0
 COUPON_W = 30.0
@@ -49,7 +48,7 @@ def main():
         volume += mesh.volume
         print(f"{name}: {mesh.extents[0]:.0f} x {mesh.extents[1]:.0f} x {mesh.extents[2]:.0f} mm")
     print(f"total solid volume {volume / 1000:.0f} cm3")
-    mr.write_3mf(os.path.join(OUT_DIR, OUTPUT_3MF),
+    mr.write_3mf(mr.output(OUTPUT_3MF),
                  [(name, [(name, mesh, rgba)], (x, y, 0.0)) for name, mesh, rgba, (x, y) in parts])
 
 

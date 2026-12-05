@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 from make_riser import block, to_trimesh
 
 
-OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "k4_mounted_preview.png")
+OUTPUT = mr.output("k4_mounted_preview.png")
 PANEL = (820, 860)
 HEADER = 60
 

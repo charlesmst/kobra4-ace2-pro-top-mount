@@ -14,7 +14,6 @@ from make_riser import block, to_trimesh
 from make_cap_seat import extrude
 
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
 OUTPUT_STL = "k4_leg_spacer_x2.stl"
 OUTPUT_3MF = "k4_leg_spacer_plate.3mf"
 
@@ -43,12 +42,12 @@ def main():
     laid = mesh.copy()
     lo, hi = laid.bounds
     laid.apply_translation([-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2]])
-    laid.export(os.path.join(OUT_DIR, OUTPUT_STL))
+    laid.export(mr.output(OUTPUT_STL))
     grip = tm.SPIGOT_L - LIFT
     print(f"spacer {laid.extents[0]:.1f} x {laid.extents[1]:.1f} x {laid.extents[2]:.1f} mm, {mesh.volume / 1000:.1f} cm3; "
           f"coupler left in the upper piece: {grip:.0f} mm")
     colour = (150, 150, 150, 255)
-    mr.write_3mf(os.path.join(OUT_DIR, OUTPUT_3MF), [("leg spacer 1", [("leg spacer", laid, colour)], (110, 130, 0)),
+    mr.write_3mf(mr.output(OUTPUT_3MF), [("leg spacer 1", [("leg spacer", laid, colour)], (110, 130, 0)),
                                                      ("leg spacer 2", [("leg spacer", laid, colour)], (150, 130, 0))])
 
 

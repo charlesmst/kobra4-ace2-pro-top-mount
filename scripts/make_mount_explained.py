@@ -19,7 +19,7 @@ from shapely.geometry import box
 from make_riser import block, to_trimesh
 
 
-OUTPUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "k4_how_it_mounts.png")
+OUTPUT = mr.output("k4_how_it_mounts.png")
 PANEL = (800, 700)
 HEADER = 96
 

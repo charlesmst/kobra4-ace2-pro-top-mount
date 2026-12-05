@@ -2,5 +2,5 @@ __pycache__/
 *.pyc
 
 # Portuguese leg-assembly guide, kept local only
-k4_como_montar_pernas.png
-make_leg_howto.py
+images/k4_como_montar_pernas.png
+scripts/make_leg_howto.py

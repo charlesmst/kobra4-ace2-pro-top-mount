@@ -33,7 +33,9 @@ import os
 import sys
 import zipfile
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "case", ".pydeps"))
+# The repository root, one level above scripts/.
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "..", "case", ".pydeps"))  # a local library folder, if there is one
 
 import manifold3d as m3d
 import numpy as np
@@ -43,11 +45,22 @@ from shapely.geometry import Polygon, box
 from shapely.geometry.polygon import orient
 
 
-OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+# This first riser design is superseded; its files go to superseded/.
+OUT_DIR = os.path.join(ROOT, "superseded")
 OUTPUT_PART = "ace2_riser_{part}.stl"
 OUTPUT_3MF = "ace2_riser_assembly.3mf"
 OUTPUT_GLB = "ace2_riser_assembly.glb"
 OUTPUT_RENDER = "ace2_riser_preview.png"
+
+def output(name):
+    """Where a generated file goes: images/, stl/, assembly/ or plates/, by its type."""
+    ext = os.path.splitext(name)[1]
+    folder = {".png": "images", ".stl": "stl", ".glb": "assembly"}.get(ext)
+    if folder is None:
+        folder = "assembly" if "assembly" in name else "plates"
+    os.makedirs(os.path.join(ROOT, folder), exist_ok=True)
+    return os.path.join(ROOT, folder, name)
+
 
 # Frame: bar centre at y = 0, bar top at z = 0, +y toward the back.
 
