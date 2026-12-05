@@ -66,8 +66,6 @@ lower leg pieces and two couplers, in case you need to reprint them.
    leg. If a foot points outward, you have swapped the left and right lower pieces.
 8. Snap the ACE's power cord into the groove and set the ACE into the shelf's rim.
 
-![Leg assembly (labels in Portuguese)](k4_como_montar_pernas.png)
-
 You need about **12 cm of free space behind the printer** for the legs and feet.
 
 ## Measurements and adapting it
@@ -96,7 +94,6 @@ python make_shelf_plate.py front # shelf plates (run after make_top_mount.py)
 python make_shelf_plate.py back
 python make_mount_render.py      # k4_mounted_preview.png
 python make_mount_explained.py   # k4_how_it_mounts.png
-python make_leg_howto.py         # k4_como_montar_pernas.png
 ```
 
 The render scripts use Arial from `C:\Windows\Fonts`. On other systems, point `font()`
